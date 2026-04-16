@@ -1,12 +1,28 @@
-import React from "react";
+import React, { useContext, useEffect } from "react";
 import { FcShop } from "react-icons/fc";
 import { CiSearch } from "react-icons/ci";
 import { IoMdCart } from "react-icons/io";
 import "./Nav.css";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { dataContext } from "../../context/UserContext";
+import { dummydata } from "../../dummydata";
 function Nav() {
   let items = useSelector((state) => state);
+  let { input, setInput, cate, setCate } = useContext(dataContext);
+  console.log(input);
+
+  useEffect(() => {
+    console.log("Input:", input);
+
+    const newList = dummydata.filter((item) =>
+      item.name.toLowerCase().includes(input.toLowerCase()),
+    );
+
+    console.log("Filtered:", newList);
+
+    setCate(newList);
+  }, [input]);
 
   return (
     <div className="nav">
@@ -18,16 +34,23 @@ function Nav() {
             <FcShop />
           </div>
         </Link>
-        <form className="search-box">
-          <input type="text" placeholder="Search Items" />
+        <form className="search-box" onSubmit={(e) => e.preventDefault()}>
+          <input
+            type="text"
+            placeholder="Search Items"
+            onChange={(e) => setInput(e.target.value)}
+            value={input}
+          />
           <button>
             <CiSearch />
           </button>
         </form>
-       <Link to={'/cart'}> <div className="cart-box">
-          <IoMdCart />
-          <span>{items.cart.length}</span>
-        </div>
+        <Link to={"/cart"}>
+          {" "}
+          <div className="cart-box">
+            <IoMdCart />
+            <span>{items.cart.length}</span>
+          </div>
         </Link>
       </div>
 
